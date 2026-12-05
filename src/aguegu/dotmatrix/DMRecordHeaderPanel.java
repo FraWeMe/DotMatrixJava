@@ -1,9 +1,9 @@
 package aguegu.dotmatrix;
 
-import gnu.io.CommPortIdentifier;
-import gnu.io.PortInUseException;
-import gnu.io.SerialPort;
-import gnu.io.UnsupportedCommOperationException;
+
+
+import com.fazecast.jSerialComm.SerialPort;
+
 
 import java.awt.FlowLayout;
 import java.awt.Insets;
@@ -12,7 +12,7 @@ import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
-import java.util.Enumeration;
+
 import java.util.List;
 import java.util.ResourceBundle;
 import java.util.Timer;
@@ -202,32 +202,30 @@ public class DMRecordHeaderPanel extends JPanel {
 	}
 	
 	public List<String> enumeratePorts() {
-		// scan available COM ports
-		List<String> ports = new ArrayList<String>();
-		System.out.println("enumerate serial ports");
-		
-		try {
-			Enumeration<?> port_list = CommPortIdentifier.getPortIdentifiers();
-			
-		    while (port_list.hasMoreElements()) {
-		    	CommPortIdentifier port_id = (CommPortIdentifier) port_list.nextElement();
-		        if (port_id.getPortType() == CommPortIdentifier.PORT_SERIAL) {
-		        	ports.add(port_id.getName());
-		        }
-		    }
-		} catch (UnsatisfiedLinkError e) {
-			JOptionPane.showMessageDialog(null, "Error initializing serial port:\n" + e.getMessage(), "Serial error", JOptionPane.ERROR_MESSAGE);
-		} finally {
-			System.out.println(ports.size()+" ports found: " + ports);
-			if (ports.isEmpty()) {
-				ports.add("No ports found!"); // default
-			}
-		}
-		
-		return ports;
-	}
-	
-	public boolean openSerial(String name) {
+    List<String> ports = new ArrayList<String>();
+    System.out.println("enumerate serial ports");
+
+    try {
+        for (SerialPort serialPort : SerialPort.getCommPorts()) {
+            ports.add(serialPort.getSystemPortPath());
+        }
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(
+            null,
+            "Error initializing serial port:\n" + e.getMessage(),
+            "Serial error",
+            JOptionPane.ERROR_MESSAGE
+        );
+    } finally {
+        System.out.println(ports.size() + " ports found: " + ports);
+        if (ports.isEmpty()) {
+            ports.add("No ports found!");
+        }
+    }
+
+    return ports;
+}
+public boolean openSerial(String name) {
 		try {
 			System.out.println("open serial: " + name);
 			
